@@ -121,6 +121,7 @@ a{color:#1A4C9C}a:hover{color:#F06A4A}
 <p style="margin:0;color:#4B6584;line-height:1.7">يصلك تأكيد الطلب على واتساب ورابط تتابع منه حالته حتى يجهز.</p>
 </div>
 </div>
+<div id="zones" hidden style="background:#F4F9FC;border-radius:24px;padding:28px 32px;border-top:4px solid #F06A4A"></div>
 </div>
 </section>
 
@@ -190,8 +191,18 @@ a{color:#1A4C9C}a:hover{color:#F06A4A}
         ${p.sizes && p.sizes.length ? `<div class="mn-sz">${p.sizes.map(s => `<span>${esc(s.name)} <b>${money(s.price)}</b></span>`).join("")}</div>` : `<div class="pr">${money(p.price)} <small>ر.س${p.weighted ? " / كيلو" : ""}</small></div>`}</div></article>`).join("") + "</div>").join("")
       : '<div class="mn-state">لا توجد أصناف مطابقة</div>';
   }
+  // رسوم التوصيل حسب المسافة (من إعدادات الكاشير)
+  function zones(cfg) {
+    const z = cfg && cfg.zones; if (!z || !Array.isArray(z.fees)) return;
+    const e = z.edges || [5, 10, 15, 20], max = Number(z.maxKm) || 0, lab = i => i === 0 ? `حتى ${e[0]} كم` : i < e.length ? `${e[i - 1]} – ${e[i]} كم` : `أكثر من ${e[e.length - 1]} كم`;
+    const rows = z.fees.map((f, i) => ({ i, f: Number(f) || 0, lo: i ? e[i - 1] : 0 })).filter(r => !max || r.lo < max);
+    const el = $("zones"); el.hidden = false;
+    el.innerHTML = `<h3 style="margin:0 0 6px;font-size:22px;color:#1A4C9C">🛵 رسوم التوصيل حسب المسافة</h3>
+      <p style="margin:0 0 14px;color:#4B6584">تُحسب تلقائياً من موقعك عند الطلب${max ? ` • نوصّل حتى ${max} كم من المطعم` : ""}${Number(cfg.freeOver) > 0 ? ` • توصيل مجاني للطلب من ${money(cfg.freeOver)} ر.س` : ""}</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">${rows.map(r => `<div style="background:#fff;border-radius:16px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(26,76,156,.08)"><div style="color:#4B6584;font-size:14px">${lab(r.i)}</div><div style="font-size:24px;font-weight:800;color:#1A4C9C">${r.f ? money(r.f) + ' <small style="font-size:13px">ر.س</small>' : "مجاناً"}</div></div>`).join("")}</div>`;
+  }
   fetch(URL0 + "/rest/v1/rpc/online_get", { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: "{}" })
-    .then(r => r.json()).then(d => { if (!d || !d.menu || !(d.menu.products || []).length) throw 0; menu = d.menu; $("mnQ").oninput = render; render(); })
+    .then(r => r.json()).then(d => { if (!d || !d.menu || !(d.menu.products || []).length) throw 0; menu = d.menu; $("mnQ").oninput = render; render(); zones(d.cfg); })
     .catch(() => { $("mnList").innerHTML = '<div class="mn-state">تعذر تحميل المنيو الآن — <a href="https://qr.me-qr.com/mobile/pdf/47b4be98-1541-4d2d-9dc6-e11f253d8ec9">افتح المنيو PDF</a></div>'; });
 })();
 </script>
