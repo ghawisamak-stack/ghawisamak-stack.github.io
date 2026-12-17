@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c5596">
+<title>اطلب أونلاين — غاوي سمك</title>
+<meta name="description" content="اطلب من غاوي سمك أونلاين: توصيل أو استلام أو طلب مسبق بموعد">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --navy: #1c5596; --navy2: #123d6e; --green: #2f9e66; --orange: #e07b24; --red: #c0503f; --ink: #1d2b3a; --muted: #6b7a8c; --line: #e3e9f0; --bg: #f2f5f9; --card: #fff; --soft: #eef4fb; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body { font-family: Tajawal, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; padding-bottom: 96px; }
+  button, input, textarea { font: inherit; }
+  .hidden { display: none !important; }
+  header { background: linear-gradient(160deg, var(--navy), var(--navy2)); color: #fff; padding: 16px 16px 20px; }
+  .top { display: flex; align-items: center; gap: 12px; max-width: 760px; margin: 0 auto; }
+  .top img { width: 48px; height: 48px; border-radius: 14px; background: #fff; padding: 5px; }
+  .top h1 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+  .top p { margin: 2px 0 0; opacity: .85; font-size: .88rem; }
+  .table { margin-inline-start: auto; background: #fff; color: var(--navy); border-radius: 14px; padding: 6px 12px; font-weight: 800; text-align: center; line-height: 1.1; }
+  .table small { display: block; font-size: .7rem; color: var(--muted); font-weight: 700; }
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0 6px; box-shadow: 0 6px 12px -10px rgba(0,0,0,.25); }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 12px; }
+  .search { width: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 11px 14px; background: #fff; font-size: 1rem; outline: none; }
+  .search:focus { border-color: var(--navy); }
+  .cats { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat { flex: none; border: 0; background: #fff; color: var(--ink); border-radius: 30px; padding: 8px 16px; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.06); cursor: pointer; white-space: nowrap; }
+  .cat.on { background: var(--navy); color: #fff; }
+  h2.sec { font-size: 1.05rem; margin: 18px 4px 10px; color: var(--navy); }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 620px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .p { background: var(--card); border-radius: 16px; overflow: hidden; box-shadow: 0 3px 12px rgba(20,40,70,.06); cursor: pointer; display: flex; flex-direction: column; border: 0; padding: 0; text-align: inherit; color: inherit; }
+  .p .img { aspect-ratio: 3 / 2; background: linear-gradient(135deg, #dce8f5, #f2f6fb); display: grid; place-items: center; font-size: 2.2rem; overflow: hidden; }
+  .p .img img { width: 100%; height: 100%; object-fit: cover; }
+  .p .b { padding: 9px 10px 11px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .p .n { font-weight: 800; font-size: .98rem; line-height: 1.3; }
+  .p .pr { color: var(--green); font-weight: 800; margin-top: auto; }
+  .p .pr small { color: var(--muted); font-weight: 600; }
+  .p .q { position: absolute; }
+  .badge { background: var(--orange); color: #fff; border-radius: 20px; padding: 0 8px; font-size: .8rem; font-weight: 800; margin-inline-start: 6px; }
+  .cartbar { position: fixed; bottom: 0; left: 0; right: 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); z-index: 20; }
+  .cartbar button { width: 100%; max-width: 736px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; border: 0; border-radius: 16px; background: var(--green); color: #fff; padding: 15px 18px; font-weight: 800; font-size: 1.05rem; box-shadow: 0 10px 24px rgba(47,158,102,.35); cursor: pointer; }
+  .sheet-bg { position: fixed; inset: 0; background: rgba(15,25,40,.5); z-index: 30; display: flex; align-items: flex-end; justify-content: center; animation: fade .15s; }
+  .sheet { background: #fff; width: 100%; max-width: 620px; max-height: 92vh; overflow-y: auto; border-radius: 22px 22px 0 0; padding: 0 0 calc(16px + env(safe-area-inset-bottom)); animation: up .2s ease-out; }
+  @keyframes up { from { transform: translateY(40px); opacity: .5; } }
+  @keyframes fade { from { opacity: 0; } }
+  .sheet .hero { aspect-ratio: 16 / 8; background: linear-gradient(135deg, #dce8f5, #f2f6fb); display: grid; place-items: center; font-size: 3rem; overflow: hidden; position: relative; }
+  .sheet .hero img { width: 100%; height: 100%; object-fit: cover; }
+  .close { position: absolute; top: 10px; left: 10px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); font-size: 1.2rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  .sheet .in { padding: 14px 16px 0; }
+  .sheet h3 { margin: 0 0 4px; font-size: 1.3rem; }
+  .muted { color: var(--muted); font-size: .9rem; }
+  .lbl { font-weight: 800; margin: 16px 0 8px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt { border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 9px 14px; font-weight: 700; cursor: pointer; }
+  .opt.on { border-color: var(--navy); background: var(--soft); color: var(--navy); }
+  .opt small { color: var(--muted); font-weight: 600; }
+  .step { display: flex; align-items: center; gap: 14px; }
+  .step button { width: 44px; height: 44px; border-radius: 12px; border: 0; background: var(--soft); color: var(--navy); font-size: 1.4rem; font-weight: 800; cursor: pointer; }
+  .step b { min-width: 70px; text-align: center; font-size: 1.25rem; }
+  textarea, .inp { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 11px; font-size: 1rem; outline: none; background: #fff; }
+  textarea { min-height: 60px; resize: vertical; }
+  .add { width: 100%; margin-top: 16px; border: 0; border-radius: 14px; background: var(--green); color: #fff; padding: 15px; font-weight: 800; font-size: 1.05rem; cursor: pointer; display: flex; justify-content: space-between; }
+  .add:disabled { opacity: .6; }
+  .line { display: flex; gap: 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .line .t { flex: 1; }
+  .line .t b { display: block; }
+  .mini { display: flex; align-items: center; gap: 6px; }
+  .mini button { width: 32px; height: 32px; border-radius: 10px; border: 0; background: var(--soft); color: var(--navy); font-weight: 800; font-size: 1.1rem; cursor: pointer; }
+  .tot { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; padding: 14px 0 4px; }
+  .note { background: #fff8ec; color: #7a5520; border-radius: 12px; padding: 10px 12px; font-size: .9rem; margin-top: 10px; }
+  .center { text-align: center; }
+  .state { max-width: 520px; margin: 24px auto; padding: 0 14px; }
+  .card { background: #fff; border-radius: 20px; padding: 26px 20px; box-shadow: 0 8px 28px rgba(20,40,70,.08); text-align: center; }
+  .card .ic { font-size: 3.4rem; }
+  .card h2 { margin: 8px 0 6px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 14px; padding: 13px 18px; font-weight: 800; cursor: pointer; text-decoration: none; margin-top: 12px; width: 100%; }
+  .btn.green { background: var(--green); color: #fff; }
+  .btn.navy { background: var(--navy); color: #fff; }
+  .btn.light { background: var(--soft); color: var(--navy); }
+  .spin { width: 42px; height: 42px; border: 4px solid var(--soft); border-top-color: var(--navy); border-radius: 50%; animation: sp 1s linear infinite; margin: 8px auto; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 30px; z-index: 50; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+  .openline { max-width: 760px; margin: 10px auto 0; font-size: .88rem; font-weight: 700; background: rgba(255,255,255,.14); border-radius: 12px; padding: 6px 12px; }
+  .modes { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .mode { flex: 1; border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 9px 10px; font-weight: 800; cursor: pointer; color: var(--ink); min-width: 120px; }
+  .mode.on { border-color: var(--navy); background: var(--soft); color: var(--navy); }
+  .mode.sm { flex: none; min-width: 0; font-size: .9rem; }
+  .choose { display: grid; gap: 10px; margin-top: 14px; }
+  .big { border: 2px solid var(--line); background: #fff; border-radius: 16px; padding: 14px; text-align: right; cursor: pointer; display: flex; flex-direction: column; gap: 3px; color: var(--ink); }
+  .big b { font-size: 1.12rem; }
+  .big span { color: var(--muted); font-size: .9rem; }
+  .big:active, .big:hover { border-color: var(--navy); background: var(--soft); }
+  .opts.col { flex-direction: column; }
+  .opts.col .opt { text-align: right; }
+  .opt:disabled { opacity: .45; cursor: not-allowed; }
+  .req { color: var(--red); }
+  .row2 { display: flex; gap: 8px; margin-top: 10px; }
+  .row2 .inp { flex: 1; }
+  select.inp { appearance: auto; }
+  .btn.slim { padding: 10px 14px; margin-top: 8px; font-size: .92rem; }
+  .btn.wa { background: #25d366; color: #fff; }
+  .bank { background: var(--soft); border-radius: 14px; padding: 12px; margin-top: 10px; }
+  .iban { font-family: ui-monospace, Consolas, monospace; font-size: 1.02rem; font-weight: 800; letter-spacing: .5px; margin-top: 6px; word-break: break-all; }
+  .upload { display: grid; place-items: center; border: 2px dashed #b9c8da; border-radius: 12px; background: #fff; padding: 14px; cursor: pointer; font-weight: 700; color: var(--navy); }
+  .upload img { max-width: 100%; max-height: 220px; border-radius: 8px; }
+  .sum { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 8px; }
+  .sum > div:not(.tot):not(.muted) { display: flex; justify-content: space-between; padding: 3px 0; }
+  .card .note { text-align: right; }
+  .rcpt { text-align: right; border: 1px dashed #b9c8da; border-radius: 14px; padding: 12px 14px; margin-top: 14px; background: #fbfdff; }
+  .rcpt .rh { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #c9d6e4; padding-bottom: 8px; margin-bottom: 6px; }
+  .rcpt .rm { font-size: .88rem; padding: 6px 0; line-height: 1.6; }
+  .rcpt .rl { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid #eef2f6; font-size: .95rem; }
+  .rcpt .rl small { display: block; color: var(--muted); font-size: .8rem; }
+  .rcpt .rl.tot { font-size: 1.08rem; border-bottom: 0; border-top: 2px solid var(--ink); margin-top: 4px; padding-top: 8px; }
+  @media print { header, .btn, .cartbar, .ic, .spin { display: none !important; } body { background: #fff; padding: 0; } .card { box-shadow: none; padding: 0; } .card > h2, .card > p { display: none; } .rcpt { border: 0; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <img src="icon.png" alt="" onerror="this.style.display='none'">
+    <div><h1 id="store">غاوي سمك</h1><p id="welcome">اطلب أونلاين — توصيل أو استلام</p></div>
+  </div>
+  <div class="openline" id="openLine"></div>
+</header>
+
+<div id="menuView" class="hidden">
+  <div class="bar"><div class="wrap">
+    <div class="modes" id="modes"></div>
+    <input class="search" id="q" type="search" placeholder="🔍 ابحث عن صنف…" autocomplete="off">
+    <div class="cats" id="cats"></div>
+  </div></div>
+  <div class="wrap" id="list"></div>
+</div>
+
+<div class="state" id="stateView"><div class="card"><div class="spin"></div><p class="muted">جاري تحميل المنيو…</p></div></div>
+
+<div class="cartbar hidden" id="cartbar"><button id="cartBtn"><span id="cartCount">🧺 طلبي</span><span id="cartTotal"></span></button></div>
+
+<script>
+const SUPABASE_URL = "https://lstoqvehywpgmguiztoh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_TIwmDPRK-MXnii2qHcpIMA_n1nzqlGt";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = v => Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const qfmt = v => Number(v).toLocaleString("en-US", { maximumFractionDigits: 3 });
+const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const CART_KEY = "ol-cart", ORDER_KEY = "ol-order", INFO_KEY = "ol-info", MODE_KEY = "ol-mode", REG_KEY = "ol-reg";
+const HIDE_COOK = ["طاجن", "تسوية صينية"]; // لا تظهر للعميل — تبقى «تسوية صينية بطاطس»
+const TZ = "Asia/Riyadh", RIYADH_OFFSET = 3 * 3600000;
+let menu = null, cfg = null, cart = store.get(CART_KEY) || [], cat = 0, pollTimer = null, skew = 0;
+let mode = store.get(MODE_KEY) || "", later = false;
+const nowMs = () => Date.now() + skew;
+
+async function rpc(fn, body) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  if (!r.ok) throw new Error("تعذر الاتصال، حاول مرة أخرى");
+  return r.json();
+}
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+function state(html) { $("menuView").classList.add("hidden"); $("cartbar").classList.add("hidden"); $("stateView").classList.remove("hidden"); $("stateView").innerHTML = `<div class="card">${html}</div>`; window.scrollTo(0, 0); }
+const waLink = text => cfg && cfg.wa ? `https://wa.me/${String(cfg.wa).replace(/\D/g, "").replace(/^0/, "966")}?text=${encodeURIComponent(text || "")}` : "";
+
+// ---------------- ساعات العمل والمواعيد (بتوقيت الرياض) ----------------
+const hm = s => { const m = /^(\d{1,2}):(\d{2})/.exec(s || ""); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+const riyadhMin = ms => { const d = new Date(ms + RIYADH_OFFSET); return d.getUTCHours() * 60 + d.getUTCMinutes(); };
+// ساعات العمل: لكل يوم (cfg.hours، 0 = الأحد) أو ساعات موحدة (from / to). الدوام بعد منتصف الليل يتبع يوم بدايته
+const riyadhDow = ms => new Date(ms + RIYADH_OFFSET).getUTCDay();
+const dayH = d => { const h = cfg.hours && cfg.hours[String(d)]; if (!h || h.off) return null; const f = hm(h.from), t = hm(h.to); return f === null || t === null ? null : { f, t }; };
+function isOpenAt(ms) {
+  const m = riyadhMin(ms);
+  if (cfg.hours) {
+    const d = riyadhDow(ms), h = dayH(d), y = dayH((d + 6) % 7);
+    if (h && (h.f === h.t || (h.f < h.t ? m >= h.f && m < h.t : m >= h.f))) return true;
+    return !!(y && y.f > y.t && m < y.t);
+  }
+  const f = hm(cfg.from), t = hm(cfg.to);
+  if (f === null || t === null || f === t) return true;
+  return f < t ? m >= f && m < t : m >= f || m < t;
+}
+// أقرب وقت تغيّر فيه الحالة (فتح أو إغلاق) خلال 8 أيام — لعرض «حتى» و«نفتح»
+function nextChange(fromMs) {
+  const now = isOpenAt(fromMs), step = 5 * 60000;
+  let t = Math.ceil(fromMs / step) * step;
+  for (let i = 0; i < 8 * 288; i++, t += step) if (isOpenAt(t) !== now) return t;
+  return null;
+}
+const whenLabel = ms => (dayLabel(ms) === "اليوم" ? "" : dayLabel(ms) + " ") + timeLabel(ms);
+const timeLabel = ms => new Date(ms).toLocaleTimeString("ar-SA-u-nu-latn", { timeZone: TZ, hour: "numeric", minute: "2-digit" });
+const hmLabel = s => { const v = hm(s); if (v === null) return ""; const d = Date.UTC(2026, 0, 1, Math.floor(v / 60), v % 60) - RIYADH_OFFSET; return timeLabel(d); };
+function dayLabel(ms) {
+  const day = k => Math.floor((k + RIYADH_OFFSET) / 86400000), diff = day(ms) - day(nowMs());
+  if (diff === 0) return "اليوم";
+  if (diff === 1) return "غداً";
+  return new Date(ms).toLocaleDateString("ar-SA-u-nu-latn-ca-gregory", { timeZone: TZ, weekday: "long", day: "numeric", month: "numeric" });
+}
+const canSchedule = () => cfg.types && cfg.types.schedule;
+const openNow = () => !cfg.paused && isOpenAt(nowMs());
+function slots() {
+  const step = Math.max(10, Number(cfg.slotMin) || 30) * 60000;
+  const first = Math.ceil((nowMs() + Math.max(15, Number(cfg.prepMin) || 30) * 60000) / step) * step;
+  const end = nowMs() + (Math.max(0, Number.isFinite(+cfg.maxDays) && cfg.maxDays !== "" ? +cfg.maxDays : 3) + 1) * 86400000;
+  const out = [];
+  for (let t = first; t <= end && out.length < 400; t += step) if (isOpenAt(t)) out.push(t);
+  return out;
+}
+
+// ---------------- نوع الطلب ----------------
+const MODES = { delivery: "🛵 توصيل", pickup: "🏃 استلام من المطعم" };
+function paintModes() {
+  const ms = Object.keys(MODES).filter(k => cfg.types && cfg.types[k]);
+  if (!ms.includes(mode)) mode = ms[0] || "";
+  $("modes").innerHTML = ms.map(k => `<button class="mode ${mode === k ? "on" : ""}" data-m="${k}">${MODES[k]}</button>`).join("")
+    + (canSchedule() ? `<button class="mode sm ${later || !openNow() ? "on" : ""}" data-l>📅 ${later || !openNow() ? "طلب مسبق بموعد" : "طلب مسبق؟"}</button>` : "");
+  $("modes").querySelectorAll("[data-m]").forEach(b => b.onclick = () => { mode = b.dataset.m; store.set(MODE_KEY, mode); paintModes(); paintCartBar(); });
+  const l = $("modes").querySelector("[data-l]");
+  if (l) l.onclick = () => { if (!openNow()) { toast("المطعم مغلق الآن — الطلب بموعد فقط"); return; } later = !later; paintModes(); };
+}
+function chooseMode() {
+  const ms = Object.keys(MODES).filter(k => cfg.types && cfg.types[k]);
+  if (ms.length < 2 && !canSchedule()) { mode = ms[0] || ""; showMenu(); return; }
+  state(`<div class="ic">🐟</div><h2>كيف تحب تستلم طلبك؟</h2>
+    ${!openNow() ? `<p class="note">${cfg.paused ? esc(cfg.pausedMsg || "استقبال الطلبات متوقف مؤقتاً") : "المطعم مغلق الآن"}${canSchedule() ? " — يمكنك الطلب المسبق بموعد" : ""}</p>` : ""}
+    <div class="choose">
+      ${cfg.types.delivery ? `<button class="big" data-c="delivery"><b>🛵 توصيل</b><span>نوصّل طلبك لبيتك${Z() && Array.isArray(Z().fees) ? ` • رسوم ${money(Math.min(...Z().fees.map(Number)))}–${money(Math.max(...Z().fees.map(Number)))} ر.س حسب المسافة` : Number(cfg.fee) > 0 ? ` • رسوم ${money(cfg.fee)} ر.س` : ""}</span></button>` : ""}
+      ${cfg.types.pickup ? `<button class="big" data-c="pickup"><b>🏃 استلام من المطعم</b><span>اطلب الآن واستلم جاهزاً بدون انتظار</span></button>` : ""}
+      ${canSchedule() ? `<button class="big" data-c="later"><b>📅 طلب مسبق بموعد</b><span>حدد اليوم والساعة ونجهّزه في موعدك</span></button>` : ""}
+    </div>`);
+  $("stateView").querySelectorAll("[data-c]").forEach(b => b.onclick = () => {
+    if (b.dataset.c === "later") { later = true; if (!ms.includes(mode)) mode = ms[0]; }
+    else { mode = b.dataset.c; if (!openNow() && !canSchedule()) { toast("المطعم مغلق الآن"); return; } later = !openNow(); }
+    store.set(MODE_KEY, mode);
+    showMenu();
+  });
+}
+
+// ---------------- المنيو ----------------
+const prod = id => menu.products.find(p => p.id === id);
+function fromPrice(p) {
+  if (p.sizes && p.sizes.length) return `<small>من</small> ${money(Math.min(...p.sizes.map(s => s.price)))} <small>ر.س</small>`;
+  return `${money(p.price)} <small>ر.س${p.weighted ? " / كيلو" : ""}</small>`;
+}
+function inCart(id) { return cart.filter(l => l.productId === id).reduce((a, l) => a + (prod(id) && prod(id).weighted && !l.size ? 1 : l.qty), 0); }
+function renderMenu() {
+  const q = $("q").value.trim();
+  $("cats").innerHTML = `<button class="cat ${cat === 0 ? "on" : ""}" data-c="0">الكل</button>` + menu.categories.map(c => `<button class="cat ${cat === c.id ? "on" : ""}" data-c="${c.id}">${esc(c.name)}</button>`).join("");
+  $("cats").querySelectorAll(".cat").forEach(b => b.onclick = () => { cat = Number(b.dataset.c); renderMenu(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+  const groups = menu.categories.filter(c => cat === 0 || c.id === cat).map(c => ({ c, ps: menu.products.filter(p => p.cat === c.id && (!q || p.name.includes(q) || (p.en || "").toLowerCase().includes(q.toLowerCase()))) })).filter(g => g.ps.length);
+  $("list").innerHTML = groups.length ? groups.map(g => `<h2 class="sec">${esc(g.c.name)}</h2><div class="grid">` + g.ps.map(p => {
+    const n = inCart(p.id);
+    return `<button class="p" data-p="${p.id}"><div class="img">${p.img ? `<img loading="lazy" src="${esc(p.img)}" alt="">` : "🐟"}</div>
+      <div class="b"><div class="n">${esc(p.name)}${n ? `<span class="badge">${qfmt(n)}</span>` : ""}</div><div class="pr">${fromPrice(p)}</div></div></button>`;
+  }).join("") + "</div>").join("") : '<div class="empty">لا توجد أصناف مطابقة</div>';
+  $("list").querySelectorAll(".p").forEach(b => b.onclick = () => openProduct(Number(b.dataset.p)));
+  paintCartBar();
+}
+
+function openProduct(id) {
+  const p = prod(id);
+  const sel = { size: p.sizes && p.sizes.length ? p.sizes[0].name : "", qty: 1, cooking: "", note: "" };
+  const bg = document.createElement("div");
+  bg.className = "sheet-bg";
+  const kg = () => p.weighted && !sel.size;
+  const priceOf = () => {
+    if (sel.size) return (p.sizes.find(s => s.name === sel.size) || {}).price * sel.qty;
+    const extra = kg() && sel.cooking ? (menu.cooking.find(c => c.name === sel.cooking) || {}).extra || 0 : 0;
+    return (p.price + extra) * sel.qty;
+  };
+  const paint = () => {
+    bg.innerHTML = `<div class="sheet">
+      <div class="hero">${p.img ? `<img src="${esc(p.img)}" alt="">` : "🐟"}<button class="close" data-x>✕</button></div>
+      <div class="in">
+        <h3>${esc(p.name)}</h3>
+        <div class="muted">${kg() ? "السعر للكيلو: " + money(p.price) + " ر.س" : ""}</div>
+        ${p.sizes && p.sizes.length ? `<div class="lbl">الحجم</div><div class="opts">${p.sizes.map(s => `<button class="opt ${sel.size === s.name ? "on" : ""}" data-s="${esc(s.name)}">${esc(s.name)} <small>${money(s.price)}</small></button>`).join("")}</div>` : ""}
+        ${kg() && menu.cooking.length ? `<div class="lbl">طريقة الطهي</div><div class="opts">${menu.cooking.map(c => `<button class="opt ${sel.cooking === c.name ? "on" : ""}" data-k="${esc(c.name)}">${esc(c.name)}${c.extra ? ` <small>+${money(c.extra)}/كيلو</small>` : ""}</button>`).join("")}</div>` : ""}
+        <div class="lbl">${kg() ? "الوزن (كيلو)" : "الكمية"}</div>
+        <div class="step"><button data-d="1">+</button><b>${kg() ? qfmt(sel.qty) + " كجم" : sel.qty}</b><button data-d="-1">−</button></div>
+        <div class="lbl">ملاحظة <span class="muted">(اختياري)</span></div>
+        <textarea data-n placeholder="مثال: بدون بصل، حار…">${esc(sel.note)}</textarea>
+        <button class="add" data-add><span>أضف للطلب</span><span>${money(priceOf())} ر.س</span></button>
+      </div></div>`;
+    bg.querySelector("[data-x]").onclick = close;
+    bg.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { sel.size = b.dataset.s; sel.qty = 1; paint(); });
+    bg.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { sel.cooking = sel.cooking === b.dataset.k ? "" : b.dataset.k; paint(); });
+    bg.querySelectorAll("[data-d]").forEach(b => b.onclick = () => {
+      const step = kg() ? 0.25 : 1;
+      sel.qty = Math.max(step, Math.min(kg() ? 20 : 50, Math.round((sel.qty + step * Number(b.dataset.d)) * 100) / 100));
+      sel.note = bg.querySelector("[data-n]").value; paint();
+    });
+    bg.querySelector("[data-n]").oninput = e => sel.note = e.target.value;
+    bg.querySelector("[data-add]").onclick = () => {
+      if (kg() && !sel.cooking && menu.cooking.length) { toast("اختر طريقة الطهي"); return; }
+      const name = p.name + (sel.size ? ` (${sel.size})` : "");
+      const same = cart.find(l => l.productId === p.id && l.size === sel.size && l.cooking === sel.cooking && l.note === sel.note.trim());
+      if (same && !kg()) same.qty += sel.qty;
+      else cart.push({ productId: p.id, name, size: sel.size, qty: sel.qty, cooking: sel.cooking, note: sel.note.trim(), unit: kg() ? "كجم" : "", price: priceOf() / sel.qty });
+      store.set(CART_KEY, cart);
+      close();
+      toast("✔ أُضيف " + p.name);
+      renderMenu();
+    };
+  };
+  const close = () => bg.remove();
+  bg.onclick = e => { if (e.target === bg) close(); };
+  paint();
+  document.body.appendChild(bg);
+}
+
+// ---------------- السلة والإجمالي ----------------
+const subTotal = () => Math.round(cart.reduce((a, l) => a + l.price * l.qty, 0) * 100) / 100;
+// نطاق التوصيل: المسافة من المطعم (خط مستقيم) ← فئة الرسوم، ومنع الطلب خارج الحد الأقصى
+let LOC = "";
+const Z = () => cfg.zones && isFinite(cfg.zones.lat) && isFinite(cfg.zones.lng) ? cfg.zones : null;
+const llOf = s => { const m = String(s || "").match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/); return m ? [Number(m[1]), Number(m[2])] : null; };
+const kmOf = loc => { const z = Z(), p = llOf(loc); if (!z || !p) return -1; const r = Math.PI / 180, dA = (p[0] - z.lat) * r, dO = (p[1] - z.lng) * r;
+  const a = Math.sin(dA / 2) ** 2 + Math.cos(z.lat * r) * Math.cos(p[0] * r) * Math.sin(dO / 2) ** 2; return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)); };
+const zoneOf = km => { const e = (Z() && Z().edges) || [5, 10, 15, 20]; let i = 0; while (i < e.length && km > e[i]) i++; return i; };
+const outOfRange = km => { const z = Z(); return !!z && Number(z.maxKm) > 0 && km > Number(z.maxKm); };
+const baseFee = () => { const z = Z(), km = kmOf(LOC); if (z && km >= 0 && Array.isArray(z.fees)) return Number(z.fees[zoneOf(km)]) || 0; return Number(cfg.fee) || 0; };
+const feeOf = () => mode !== "delivery" ? 0 : (Number(cfg.freeOver) > 0 && subTotal() >= Number(cfg.freeOver) ? 0 : baseFee());
+const grand = () => subTotal() + feeOf();
+function paintCartBar() {
+  $("cartbar").classList.toggle("hidden", !cart.length);
+  $("cartCount").textContent = `🧺 ${cart.length} ${cart.length === 1 ? "صنف" : "أصناف"} • إتمام الطلب`;
+  $("cartTotal").textContent = money(grand()) + " ر.س";
+}
+$("cartBtn").onclick = openCart;
+
+const PAYS = { tap: "💳 ادفع الآن إلكترونياً (مدى • Apple Pay • بطاقة)", cash: "💵 كاش عند الاستلام", card: "💳 شبكة عند الاستلام", transfer: "🏦 تحويل بنكي مسبق" };
+const TAP_KEY = "ol-tap", tapUrl = () => String((cfg && cfg.tapUrl) || "").replace(/\/+$/, "");
+async function shrink(file) {
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+  const k = Math.min(1, 1400 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return await new Promise(res => c.toBlob(res, "image/jpeg", 0.82));
+}
+async function uploadReceipt(blob) {
+  const name = "r/" + new Date().toISOString().slice(0, 10) + "/" + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2)) + ".jpg";
+  const put = h => fetch(`${SUPABASE_URL}/storage/v1/object/receipts/${name}`, { method: "POST", headers: Object.assign({ apikey: SUPABASE_KEY, "Content-Type": "image/jpeg" }, h), body: blob });
+  let r = await put({});
+  if (!r.ok) r = await put({ Authorization: "Bearer " + SUPABASE_KEY });
+  if (!r.ok) throw new Error("تعذر رفع صورة التحويل — حاول مرة أخرى أو أرسلها واتساب");
+  return name;
+}
+
+function openCart() {
+  const info = store.get(INFO_KEY) || {};
+  const f = { name: info.name || "", phone: info.phone || "", address: info.address || "", loc: info.loc || "", note: "", pay: info.pay || "", when: "", receipt: null, receiptUrl: "" };
+  LOC = f.loc;
+  const bg = document.createElement("div");
+  bg.className = "sheet-bg";
+  const pays = Object.keys(PAYS).filter(k => cfg.pays && cfg.pays[k] && (k !== "tap" || tapUrl()));
+  if (!pays.includes(f.pay)) f.pay = pays[0] || "";
+  const keep = () => {
+    const v = id => { const e = bg.querySelector("#" + id); return e ? e.value : null; };
+    if (v("cName") !== null) f.name = v("cName");
+    if (v("cPhone") !== null) f.phone = v("cPhone");
+    if (v("cAddr") !== null) f.address = v("cAddr");
+    if (v("cNote") !== null) f.note = v("cNote");
+    if (v("cWhen") !== null) f.when = v("cWhen");
+  };
+  const paint = () => {
+    if (!cart.length) { bg.remove(); renderMenu(); return; }
+    const sch = later || !openNow(), sl = sch ? slots() : [];
+    if (sch && !sl.some(t => String(t) === f.when)) f.when = sl.length ? String(sl[0]) : "";
+    const days = [...new Set(sl.map(dayLabel))];
+    const min = Number(cfg.minOrder) || 0, fee = feeOf();
+    bg.innerHTML = `<div class="sheet"><div class="in" style="position:relative;padding-top:18px">
+      <button class="close" data-x style="top:12px">✕</button>
+      <h3>🧺 طلبك</h3>
+      ${cart.map((l, i) => `<div class="line"><div class="t"><b>${esc(l.name)}</b><span class="muted">${[l.cooking, l.note].filter(Boolean).map(esc).join(" • ")}</span></div>
+        <div class="mini"><button data-i="${i}" data-d="1">+</button><b>${l.unit ? qfmt(l.qty) + " كجم" : l.qty}</b><button data-i="${i}" data-d="-1">−</button></div>
+        <div style="min-width:74px;text-align:left;font-weight:800">${money(l.price * l.qty)}</div></div>`).join("")}
+
+      <div class="lbl">نوع الطلب</div>
+      <div class="opts">${Object.keys(MODES).filter(k => cfg.types[k]).map(k => `<button class="opt ${mode === k ? "on" : ""}" data-m="${k}">${MODES[k]}</button>`).join("")}</div>
+      ${mode === "delivery" ? `
+        <div class="lbl">عنوان التوصيل <span class="req">*</span></div>
+        <textarea id="cAddr" maxlength="250" placeholder="الحي، الشارع، رقم المنزل أو وصف قريب">${esc(f.address)}</textarea>
+        <button class="btn light slim" data-loc>${f.loc ? "✅ تم تحديد موقعك — إعادة التحديد" : Z() ? "📍 حدد موقعي الحالي (مطلوب لحساب رسوم التوصيل)" : "📍 إرسال موقعي الحالي (يسهّل على المندوب)"}</button>
+        ${(() => { if (!Z()) return ""; const km = kmOf(f.loc); if (km < 0) return `<div class="note">📏 رسوم التوصيل حسب المسافة من المطعم — حدّد موقعك لمعرفتها</div>`;
+          return outOfRange(km) ? `<div class="note" style="background:#fdecea;color:#b71c1c">⛔ موقعك يبعد ≈ ${km.toFixed(1)} كم — خارج نطاق التوصيل (حتى ${Number(Z().maxKm)} كم). يمكنك اختيار الاستلام من المطعم.</div>`
+            : `<div class="note">📏 المسافة ≈ ${km.toFixed(1)} كم — رسوم التوصيل ${money(baseFee())} ر.س</div>`; })()}
+        ${cfg.areaNote ? `<div class="note">🛵 ${esc(cfg.areaNote)}</div>` : ""}` : `
+        <div class="note">🏃 الاستلام من المطعم${cfg.address ? ": " + esc(cfg.address) : ""}${cfg.mapUrl ? ` — <a href="${esc(cfg.mapUrl)}" target="_blank" rel="noopener">الموقع على الخريطة</a>` : ""}</div>`}
+
+      <div class="lbl">الموعد</div>
+      <div class="opts">
+        <button class="opt ${!sch ? "on" : ""}" data-now ${openNow() ? "" : "disabled"}>⚡ الآن${openNow() ? ` <small>(${Math.max(15, Number(cfg.prepMin) || 30)} دقيقة تقريباً)</small>` : " <small>(مغلق)</small>"}</button>
+        ${canSchedule() ? `<button class="opt ${sch ? "on" : ""}" data-later>📅 موعد لاحق</button>` : ""}
+      </div>
+      ${sch ? (sl.length ? `<div class="row2">
+          <select class="inp" id="cDay">${days.map(d => `<option ${f.when && dayLabel(Number(f.when)) === d ? "selected" : ""}>${esc(d)}</option>`).join("")}</select>
+          <select class="inp" id="cWhen">${sl.filter(t => dayLabel(t) === (f.when ? dayLabel(Number(f.when)) : days[0])).map(t => `<option value="${t}" ${String(t) === f.when ? "selected" : ""}>${timeLabel(t)}</option>`).join("")}</select>
+        </div>` : `<div class="note">لا توجد مواعيد متاحة حالياً</div>`) : ""}
+
+      <div class="lbl">اسمك <span class="req">*</span></div><input class="inp" id="cName" value="${esc(f.name)}" maxlength="40" autocomplete="name">
+      <div class="lbl">جوالك <span class="req">*</span> <span class="muted">(نرسل لك تأكيد الطلب واتساب)</span></div>
+      <input class="inp" id="cPhone" inputmode="tel" dir="ltr" value="${esc(f.phone)}" maxlength="16" placeholder="05xxxxxxxx" autocomplete="tel">
+
+      <div class="lbl">طريقة الدفع</div>
+      <div class="opts col">${pays.map(k => `<button class="opt ${f.pay === k ? "on" : ""}" data-p="${k}">${PAYS[k].replace("عند الاستلام", mode === "delivery" ? "عند التوصيل" : "عند الاستلام")}</button>`).join("")}</div>
+      ${f.pay === "tap" ? `<div class="bank" style="text-align:center">🔒 ستنتقل لصفحة الدفع الآمنة من Tap، ويصل طلبك للمطعم مباشرة بعد نجاح الدفع</div>` : ""}
+      ${f.pay === "transfer" ? `<div class="bank">
+          <div><b>🏦 حوّل المبلغ على الحساب:</b></div>
+          ${cfg.bankName ? `<div>${esc(cfg.bankName)}</div>` : ""}
+          <div class="iban" dir="ltr">${esc(cfg.bank || "—")}</div>
+          <button class="btn light slim" data-copy>📋 نسخ رقم الحساب</button>
+          <div class="lbl" style="margin-top:10px">صورة التحويل ${cfg.receiptReq ? '<span class="req">*</span>' : '<span class="muted">(أو أرسلها واتساب بعد الطلب)</span>'}</div>
+          <label class="upload">${f.receiptUrl ? `<img src="${f.receiptUrl}" alt="">` : "📎 اختر صورة الإيصال"}<input type="file" accept="image/*" id="cRec" hidden></label>
+        </div>` : ""}
+
+      <div class="lbl">ملاحظة للطلب <span class="muted">(اختياري)</span></div><textarea id="cNote" maxlength="200">${esc(f.note)}</textarea>
+
+      <div class="sum">
+        <div><span>المجموع</span><span>${money(subTotal())}</span></div>
+        ${mode === "delivery" ? `<div><span>رسوم التوصيل</span><span>${fee ? money(fee) : "مجاناً 🎉"}</span></div>` : ""}
+        ${mode === "delivery" && Number(cfg.freeOver) > 0 && fee ? `<div class="muted" style="font-size:.85rem">التوصيل مجاني للطلبات من ${money(cfg.freeOver)} ر.س</div>` : ""}
+        <div class="tot"><span>الإجمالي التقريبي</span><span>${money(grand())} ر.س</span></div>
+      </div>
+      <div class="muted">الأسعار شاملة الضريبة، والفاتورة النهائية من المطعم بعد التأكيد.</div>
+      ${min > 0 && subTotal() < min ? `<div class="note">الحد الأدنى للطلب ${money(min)} ر.س — أضف ${money(min - subTotal())} ر.س</div>` : ""}
+      <button class="add" id="send" ${min > 0 && subTotal() < min ? "disabled" : ""}><span>${sch ? "إرسال الطلب المسبق" : "إرسال الطلب"}</span><span>${money(grand())} ر.س</span></button>
+    </div></div>`;
+    bg.querySelector("[data-x]").onclick = () => { keep(); bg.remove(); renderMenu(); };
+    bg.querySelectorAll("[data-d]").forEach(b => b.onclick = () => {
+      keep();
+      const l = cart[Number(b.dataset.i)], step = l.unit ? 0.25 : 1;
+      l.qty = Math.round((l.qty + step * Number(b.dataset.d)) * 100) / 100;
+      if (l.qty < step / 2) cart.splice(Number(b.dataset.i), 1);
+      store.set(CART_KEY, cart); paint();
+    });
+    bg.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { keep(); mode = b.dataset.m; store.set(MODE_KEY, mode); paint(); });
+    bg.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { keep(); f.pay = b.dataset.p; paint(); });
+    const bn = bg.querySelector("[data-now]"); if (bn) bn.onclick = () => { keep(); later = false; paint(); };
+    const bl = bg.querySelector("[data-later]"); if (bl) bl.onclick = () => { keep(); later = true; paint(); };
+    const day = bg.querySelector("#cDay"); if (day) day.onchange = () => { keep(); const t = sl.find(x => dayLabel(x) === day.value); f.when = t ? String(t) : ""; paint(); };
+    const loc = bg.querySelector("[data-loc]"); if (loc) loc.onclick = () => {
+      keep();
+      if (!navigator.geolocation) { toast("المتصفح لا يدعم تحديد الموقع"); return; }
+      loc.textContent = "⏳ جاري تحديد موقعك…";
+      navigator.geolocation.getCurrentPosition(p => { f.loc = `https://maps.google.com/?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`; LOC = f.loc; paint(); toast("✅ تم تحديد موقعك"); },
+        () => { toast("لم نتمكن من تحديد موقعك — اكتب العنوان بالتفصيل"); paint(); }, { enableHighAccuracy: true, timeout: 15000 });
+    };
+    const cp = bg.querySelector("[data-copy]"); if (cp) cp.onclick = () => { try { navigator.clipboard.writeText(String(cfg.bank || "").replace(/\s/g, "")); toast("📋 تم النسخ"); } catch (e) { toast("انسخ الرقم يدوياً"); } };
+    const rec = bg.querySelector("#cRec"); if (rec) rec.onchange = async () => {
+      keep();
+      const file = rec.files && rec.files[0]; if (!file) return;
+      try { f.receipt = await shrink(file); f.receiptUrl = URL.createObjectURL(f.receipt); } catch (e) { toast("تعذر قراءة الصورة"); }
+      paint();
+    };
+    bg.querySelector("#send").onclick = async () => {
+      keep();
+      const btn = bg.querySelector("#send");
+      const phone = f.phone.replace(/[^\d+]/g, "").replace(/^\+?966/, "0");
+      if (f.name.trim().length < 2) { toast("اكتب اسمك"); bg.querySelector("#cName").focus(); return; }
+      if (!/^05\d{8}$/.test(phone)) { toast("اكتب رقم جوال صحيح يبدأ بـ 05"); bg.querySelector("#cPhone").focus(); return; }
+      if (mode === "delivery" && f.address.trim().length < 4) { toast("اكتب عنوان التوصيل"); bg.querySelector("#cAddr").focus(); return; }
+      if (mode === "delivery" && Z()) {
+        const km = kmOf(f.loc);
+        if (km < 0) { toast("📍 حدد موقعك على الخريطة لحساب رسوم التوصيل"); return; }
+        if (outOfRange(km)) { toast(`موقعك خارج نطاق التوصيل (حتى ${Number(Z().maxKm)} كم) — اختر الاستلام`); return; }
+      }
+      const sch = later || !openNow();
+      if (sch && !f.when) { toast("اختر الموعد"); return; }
+      if (!sch && !openNow()) { toast("المطعم مغلق الآن — اختر موعداً"); return; }
+      if (!f.pay) { toast("اختر طريقة الدفع"); return; }
+      if (f.pay === "transfer" && cfg.receiptReq && !f.receipt) { toast("أرفق صورة التحويل"); return; }
+      store.set(INFO_KEY, Object.assign(store.get(INFO_KEY) || {}, { name: f.name.trim(), phone, address: f.address.trim(), loc: f.loc, pay: f.pay }));
+      store.set(REG_KEY, phone); rpc("web_customer_login", { p_phone: phone, p_name: f.name.trim(), p_email: (store.get(INFO_KEY) || {}).email || "", p_src: "order" }).catch(() => {});
+      btn.disabled = true; btn.firstElementChild.textContent = f.pay === "tap" ? "جاري تجهيز الدفع…" : "جاري الإرسال…";
+      if (f.pay === "tap") {
+        try {
+          const order = { items: cart.map(l => ({ productId: l.productId, name: l.name, size: l.size, qty: l.qty, cooking: l.cooking, note: l.note })),
+            customer: f.name.trim(), phone, note: f.note.trim(), mode, address: mode === "delivery" ? f.address.trim() : "", loc: mode === "delivery" ? f.loc : "",
+            when: sch ? new Date(Number(f.when)).toISOString() : "", dist_km: mode === "delivery" && kmOf(f.loc) >= 0 ? Math.round(kmOf(f.loc) * 10) / 10 : null,
+            estimate: Math.round(grand() * 100) / 100, src: new URLSearchParams(location.search).get("src") || "" };
+          const r = await fetch(tapUrl() + "/create", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ order }) }).then(x => x.json());
+          if (!r.ok || !r.url) { toast(r.error || "تعذر تجهيز الدفع"); btn.disabled = false; btn.firstElementChild.textContent = "إرسال الطلب"; return; }
+          store.set(TAP_KEY, { ref: r.ref, at: Date.now(), amount: r.amount, mode, name: f.name.trim(), phone, fee: feeOf(), when: order.when,
+            items: cart.map(l => ({ n: l.name, q: l.qty, u: l.unit, p: l.price, x: [l.cooking, l.note].filter(Boolean).join(" • ") })) });
+          location.href = r.url;
+        } catch (e) { toast("تعذر الاتصال ببوابة الدفع، حاول مرة أخرى"); btn.disabled = false; btn.firstElementChild.textContent = "إرسال الطلب"; }
+        return;
+      }
+      try {
+        let receipt = "";
+        if (f.pay === "transfer" && f.receipt) receipt = await uploadReceipt(f.receipt);
+        const res = await rpc("online_submit", { p_order: {
+          items: cart.map(l => ({ productId: l.productId, name: l.name, size: l.size, qty: l.qty, cooking: l.cooking, note: l.note })),
+          customer: f.name.trim(), phone, note: f.note.trim(), mode, address: mode === "delivery" ? f.address.trim() : "", loc: mode === "delivery" ? f.loc : "",
+          when: sch ? new Date(Number(f.when)).toISOString() : "", pay: f.pay, receipt, fee: feeOf(), dist_km: mode === "delivery" && kmOf(f.loc) >= 0 ? Math.round(kmOf(f.loc) * 10) / 10 : null, estimate: Math.round(grand() * 100) / 100, src: new URLSearchParams(location.search).get("src") || "" } });
+        if (!res.ok) { toast(res.error || "تعذر إرسال الطلب"); btn.disabled = false; btn.firstElementChild.textContent = "إرسال الطلب"; return; }
+        store.set(ORDER_KEY, { id: res.id, secret: res.secret, at: Date.now(), pay: f.pay, receipt: !!receipt, mode, name: f.name.trim(), phone, fee: feeOf(), estimate: grand(),
+          when: sch ? new Date(Number(f.when)).toISOString() : "", items: cart.map(l => ({ n: l.name, q: l.qty, u: l.unit, p: l.price, x: [l.cooking, l.note].filter(Boolean).join(" • ") })) });
+        cart = []; store.set(CART_KEY, cart);
+        bg.remove();
+        watchOrder();
+      } catch (e) { toast(e.message); btn.disabled = false; btn.firstElementChild.textContent = "إرسال الطلب"; }
+    };
+  };
+  bg.onclick = e => { if (e.target === bg) { keep(); bg.remove(); renderMenu(); } };
+  paint();
+  document.body.appendChild(bg);
+}
+
+// ---------------- حالة الطلب بعد الإرسال ----------------
+function trackLink(token) {
+  const base = cfg && cfg.trackUrl ? cfg.trackUrl : location.pathname.replace(/[^/]*$/, "") + "track.html";
+  return base + (base.includes("?") ? "&" : "?") + "t=" + encodeURIComponent(token);
+}
+// إيصال الطلب للعميل (رقم الطلب ومكوناته والإجمالي) — يمكن حفظه صورة أو طباعته
+function receiptHtml(o, s) {
+  if (!o || !o.items) return "";
+  const when = (s && s.when) || o.when, at = new Date(o.at || Date.now());
+  return `<div class="rcpt" id="rcpt">
+    <div class="rh"><b>${esc((cfg && cfg.store) || "غاوي سمك")}</b><span>🧾 ${s && s.daily_no ? "طلب رقم <b>#" + s.daily_no + "</b>" : "طلب أونلاين"}</span></div>
+    <div class="rm">${esc(o.name || "")} • <span dir="ltr">${esc(o.phone || "")}</span><br>${o.mode === "delivery" ? "🛵 توصيل" : "🏃 استلام من المطعم"}${when ? " • ⏰ " + dayLabel(Date.parse(when)) + " " + timeLabel(Date.parse(when)) : ""}<br>
+      <span class="muted">${at.toLocaleDateString("ar-SA-u-nu-latn-ca-gregory", { timeZone: TZ })} ${timeLabel(at.getTime())}</span></div>
+    ${o.items.map(l => `<div class="rl"><span>${l.u ? qfmt(l.q) + " كجم" : l.q} × ${esc(l.n)}${l.x ? `<small>${esc(l.x)}</small>` : ""}</span><b>${money(l.p * l.q)}</b></div>`).join("")}
+    ${o.fee ? `<div class="rl"><span>رسوم التوصيل</span><b>${money(o.fee)}</b></div>` : ""}
+    <div class="rl tot"><span>الإجمالي${s && s.total ? "" : " التقريبي"}</span><b>${money(s && s.total ? s.total : o.estimate)} ر.س</b></div>
+    <div class="rm">الدفع: ${o.pay === "tap" ? "✅ مدفوع إلكترونياً" : PAYS[o.pay] ? PAYS[o.pay].replace("عند الاستلام", o.mode === "delivery" ? "عند التوصيل" : "عند الاستلام") : "—"}<br><span class="muted">الأسعار شاملة الضريبة • الفاتورة الضريبية تُسلّم مع الطلب</span></div>
+  </div><button class="btn light" onclick="window.print()">🖨 حفظ / طباعة الإيصال</button>`;
+}
+function contactBtn(t) { const l = waLink(t); return l ? `<a class="btn wa" href="${esc(l)}" target="_blank" rel="noopener">💬 تواصل معنا واتساب</a>` : ""; }
+async function watchOrder() {
+  const o = store.get(ORDER_KEY);
+  if (!o) { start2(); return; }
+  clearTimeout(pollTimer);
+  let s;
+  try { s = await rpc("online_status", { p_id: o.id, p_secret: o.secret }); } catch (e) { s = undefined; }
+  const again = () => { const b = $("again"); if (b) b.onclick = () => { store.del(ORDER_KEY); start2(); }; };
+  if (s === null) { store.del(ORDER_KEY); start2(); return; }
+  if (!s) {
+    state(`<div class="spin"></div><h2>جاري الاتصال…</h2><p class="muted">تأكد من الإنترنت</p>`);
+  } else if (s.status === "scheduled") {
+    state(`<div class="ic">📅</div><h2>تم تأكيد طلبك المسبق${s.daily_no ? " رقم #" + s.daily_no : ""}</h2>
+      <p class="muted">موعدك: <b>${s.when ? dayLabel(Date.parse(s.when)) + " " + timeLabel(Date.parse(s.when)) : ""}</b><br>${s.mode === "delivery" ? "سيصلك الطلب في الموعد بإذن الله 🛵" : "سيكون جاهزاً للاستلام في الموعد 🐟"}</p>
+      ${o.pay === "transfer" && !o.receipt ? `<p class="note">لا تنسَ إرسال صورة التحويل واتساب</p>` : ""}
+      ${receiptHtml(o, s)}
+      ${contactBtn("استفسار عن طلبي المسبق" + (s.daily_no ? " رقم " + s.daily_no : ""))}<button class="btn light" id="again">➕ طلب جديد</button>`);
+    again();
+  } else if (s.status === "accepted") {
+    state(`<div class="ic">✅</div><h2>تم تأكيد طلبك${s.daily_no ? " رقم #" + s.daily_no : ""}</h2>
+      <p class="muted">بدأنا تجهيز طلبك الآن 👨‍🍳${s.total ? "<br>الإجمالي: <b>" + money(s.total) + " ر.س</b>" : ""}</p>
+      ${o.pay === "transfer" && !o.receipt ? `<p class="note">أرسل صورة التحويل واتساب لتأكيد الدفع</p>` : ""}
+      ${s.track_token ? `<a class="btn green" href="${esc(trackLink(s.track_token))}">📍 تابع حالة طلبك</a>` : ""}
+      ${receiptHtml(o, s)}
+      ${contactBtn("استفسار عن طلبي رقم " + (s.daily_no || ""))}<button class="btn light" id="again">➕ طلب جديد</button>`);
+    again();
+    return;
+  } else if (s.status === "rejected") {
+    state(`<div class="ic">⚠️</div><h2>نعتذر، لم نتمكن من قبول الطلب</h2><p class="muted">${esc(s.reason || "تواصل معنا")}</p>
+      ${contactBtn("استفسار عن طلبي")}<button class="btn navy" id="again">العودة للمنيو</button>`);
+    again();
+    return;
+  } else {
+    const mins = Math.floor((Date.now() - (o.at || Date.now())) / 60000);
+    state(`<div class="spin"></div><h2>⏳ بانتظار تأكيد المطعم</h2>
+      <p class="muted">استلمنا طلبك وسيؤكده المطعم خلال لحظات${s.when ? "<br>الموعد المطلوب: <b>" + dayLabel(Date.parse(s.when)) + " " + timeLabel(Date.parse(s.when)) + "</b>" : ""}</p>
+      ${mins >= 4 ? contactBtn("طلبت من الموقع قبل " + mins + " دقيقة ولم يصلني تأكيد") : ""}`);
+  }
+  pollTimer = setTimeout(watchOrder, s && s.status === "scheduled" ? 30000 : 4000);
+}
+
+function showMenu() {
+  $("stateView").classList.add("hidden");
+  $("menuView").classList.remove("hidden");
+  paintModes();
+  renderMenu();
+}
+function paintOpenLine() {
+  const nc = nextChange(nowMs());
+  $("openLine").innerHTML = cfg.paused ? `🔴 ${esc(cfg.pausedMsg || "استقبال الطلبات متوقف مؤقتاً")}`
+    : openNow() ? `🟢 مفتوح الآن${nc ? " حتى " + whenLabel(nc) : ""}` : `🔴 مغلق الآن${nc ? " • نفتح " + whenLabel(nc) : ""}${canSchedule() ? " • الطلب المسبق متاح" : ""}`;
+}
+// ===== الرجوع من Tap: ?tap=REF&tap_id=chg_… ← التحقق من الدفع وإرسال الطلب للمطعم =====
+async function tapReturn(ref, tapId, tries) {
+  const clean = () => history.replaceState(null, "", location.pathname + (new URLSearchParams(location.search).get("src") ? "?src=" + new URLSearchParams(location.search).get("src") : ""));
+  state(`<div class="ic">⏳</div><h2>جاري التحقق من الدفع…</h2><p class="muted">لا تغلق الصفحة</p>`);
+  let r;
+  try { r = await fetch(`${tapUrl()}/status?ref=${encodeURIComponent(ref)}&tap_id=${encodeURIComponent(tapId || "")}`).then(x => x.json()); }
+  catch (e) { r = { ok: false, pending: true }; }
+  if (r.ok) {
+    const t = store.get(TAP_KEY) || {};
+    store.set(ORDER_KEY, { id: r.id, secret: r.secret, at: Date.now(), pay: "tap", receipt: false, mode: t.mode || mode, name: t.name || "", phone: t.phone || "", fee: t.fee || 0,
+      estimate: r.amount || t.amount || 0, when: t.when || "", items: t.items || [] });
+    store.del(TAP_KEY); cart = []; store.set(CART_KEY, cart); clean(); toast("✅ تم الدفع بنجاح");
+    watchOrder(); return;
+  }
+  if (r.pending && (tries || 0) < 6) { setTimeout(() => tapReturn(ref, tapId, (tries || 0) + 1), 2500); return; }
+  clean();
+  const back = () => { const b = $("tapBack"); if (b) b.onclick = () => { store.del(TAP_KEY); start2(); }; };
+  if (r.paid) { state(`<div class="ic">⚠️</div><h2>تم الدفع</h2><p class="muted">${esc(r.error || "")}</p><p class="muted" dir="ltr">${esc(r.charge || "")}</p>${contactBtn("دفعت إلكترونياً ولم يصل طلبي — رقم العملية " + (r.charge || ref))}`); return; }
+  state(`<div class="ic">❌</div><h2>${r.pending ? "لم يكتمل الدفع بعد" : "لم تتم عملية الدفع"}</h2><p class="muted">${esc(r.error || r.message || (r.pending ? "إذا أكملت الدفع انتظر قليلاً ثم اضغط «تحقق مرة أخرى»" : "لم يُخصم أي مبلغ — سلتك محفوظة ويمكنك المحاولة مرة أخرى أو اختيار طريقة دفع أخرى"))}</p>
+    ${r.pending ? `<button class="btn navy" id="tapAgain">🔄 تحقق مرة أخرى</button>` : ""}<button class="btn light" id="tapBack">↩ رجوع للسلة</button>`);
+  const a = $("tapAgain"); if (a) a.onclick = () => tapReturn(ref, tapId, 0);
+  back();
+}
+function start2() { if (!regOk()) { regForm(start2); return; } if (!mode || !store.get(MODE_KEY)) chooseMode(); else { later = !openNow(); showMenu(); } }
+// ===== تسجيل العميل: رقم الجوال + الاسم (+ الإيميل اختياري) قبل الطلب — يحفظ بياناته لدى المطعم =====
+const normPhone = v => { let d = String(v || "").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[^\d]/g, ""); if (d.startsWith("966")) d = "0" + d.slice(3); if (/^5\d{8}$/.test(d)) d = "0" + d; return d; };
+const regOk = () => { const i = store.get(INFO_KEY) || {}; return !!i.phone && store.get(REG_KEY) === i.phone; };
+function regForm(then) {
+  const u = store.get(INFO_KEY) || {};
+  state(`<div class="ic">👋</div><h2>أهلاً بك</h2><p class="muted">سجّل برقم جوالك لنتواصل معك بخصوص طلبك، وتُحفظ بياناتك لطلباتك القادمة</p>
+    <div style="text-align:start;display:flex;flex-direction:column;gap:8px;margin-top:10px">
+      <label class="lbl">رقم الجوال *</label><input class="inp" id="rPh" inputmode="tel" dir="ltr" maxlength="16" placeholder="05xxxxxxxx" autocomplete="tel" value="${esc(u.phone || "")}">
+      <label class="lbl">الاسم *</label><input class="inp" id="rNm" maxlength="60" autocomplete="name" value="${esc(u.name || "")}">
+      <label class="lbl">البريد الإلكتروني <span class="muted">(اختياري)</span></label><input class="inp" id="rEm" type="email" dir="ltr" maxlength="120" autocomplete="email" value="${esc(u.email || "")}">
+      <p class="muted" style="font-size:.8rem;margin:4px 0 0">بتسجيلك توافق على استخدام بياناتك للتواصل بخصوص طلباتك وعروض المطعم فقط.</p></div>
+    <button class="btn navy" id="rOk">✔ متابعة للمنيو</button>`);
+  $("rOk").onclick = async () => {
+    const phone = normPhone($("rPh").value), name = $("rNm").value.trim(), email = $("rEm").value.trim();
+    if (!/^05\d{8}$/.test(phone)) { toast("اكتب رقم جوال صحيح يبدأ بـ 05"); $("rPh").focus(); return; }
+    if (name.length < 2) { toast("اكتب اسمك"); $("rNm").focus(); return; }
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast("البريد الإلكتروني غير صحيح"); $("rEm").focus(); return; }
+    $("rOk").disabled = true; $("rOk").textContent = "…";
+    const src = new URLSearchParams(location.search).get("src") === "landing" ? "landing" : "order";
+    try { await rpc("web_customer_login", { p_phone: phone, p_name: name, p_email: email, p_src: src }); } catch (e) { /* يُسجل مع الطلب */ }
+    store.set(INFO_KEY, Object.assign(u, { phone, name, email })); store.set(REG_KEY, phone);
+    then();
+  };
+}
+
+async function start() {
+  let d;
+  try { d = await rpc("online_get"); }
+  catch (e) { state(`<div class="ic">📶</div><h2>تعذر الاتصال</h2><p class="muted">تحقق من الإنترنت ثم أعد المحاولة</p><button class="btn navy" onclick="location.reload()">إعادة المحاولة</button>`); return; }
+  if (!d || !d.cfg || !d.ok) { state(`<div class="ic">🐟</div><h2>الطلب أونلاين غير متاح حالياً</h2><p class="muted">تواصل معنا للطلب</p>`); return; }
+  cfg = d.cfg;
+  if (d.now) skew = Date.parse(d.now) - Date.now();
+  if (!d.menu) { state(`<div class="ic">⏳</div><h2>المنيو قيد التحديث</h2><p class="muted">حاول بعد دقيقة</p>`); return; }
+  menu = d.menu;
+  menu.cooking = (menu.cooking || []).filter(c => !HIDE_COOK.includes(String(c.name || "").trim()));
+  $("store").textContent = cfg.store || menu.store || "غاوي سمك";
+  if (cfg.welcome) $("welcome").textContent = cfg.welcome;
+  document.title = `اطلب أونلاين — ${cfg.store || menu.store || "غاوي سمك"}`;
+  paintOpenLine();
+  setInterval(paintOpenLine, 60000);
+  cart = cart.filter(l => prod(l.productId));
+  $("q").oninput = renderMenu;
+  const qp = new URLSearchParams(location.search);
+  if (qp.get("tap") && tapUrl()) { tapReturn(qp.get("tap"), qp.get("tap_id") || ""); return; }
+  if (store.get(ORDER_KEY)) watchOrder();
+  else if (!openNow() && !canSchedule()) state(`<div class="ic">🌙</div><h2>${cfg.paused ? esc(cfg.pausedMsg || "استقبال الطلبات متوقف مؤقتاً") : "المطعم مغلق الآن"}</h2><p class="muted">${!cfg.paused && nextChange(nowMs()) ? "نستقبل الطلبات من " + whenLabel(nextChange(nowMs())) : "حاول لاحقاً"}</p>${contactBtn("")}`);
+  else start2();
+}
+start();
+</script>
+</body>
+</html>
