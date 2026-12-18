@@ -237,13 +237,104 @@ body.gs-has-bar{padding-bottom:84px}
       <p style="margin:0 0 14px;color:#4B6584">تُحسب تلقائياً من موقعك عند الطلب${max ? ` • نوصّل حتى ${max} كم من المطعم` : ""}${Number(cfg.freeOver) > 0 ? ` • توصيل مجاني للطلب من ${money(cfg.freeOver)} ر.س` : ""}</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">${rows.map(r => `<div style="background:#fff;border-radius:16px;padding:14px;text-align:center;box-shadow:0 2px 8px rgba(26,76,156,.08)"><div style="color:#4B6584;font-size:14px">${lab(r.i)}</div><div style="font-size:24px;font-weight:800;color:#1A4C9C">${r.f ? money(r.f) + ' <small style="font-size:13px">ر.س</small>' : "مجاناً"}</div></div>`).join("")}</div>`;
   }
+// ===== حساب العميل (مشترك بين صفحة المطعم وصفحة الطلب): دخول برقم الجوال وكلمة المرور، أو حساب جديد =====
+function GSAcct(A) {
+  // A: { get, set, del, rpc, toast, esc, wa }
+  const KEY = "ol-acct", INFO = "ol-info", REG = "ol-reg", GUEST = "ol-guest";
+  const me = () => { const a = A.get(KEY); return a && a.token ? a : null; };
+  const guestOk = () => { const g = A.get(GUEST), i = A.get(INFO) || {}; return !!g && g === i.phone && A.get(REG) === i.phone; };
+  const ok = () => !!me() || guestOk();
+  const normPhone = v => { let d = String(v || "").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c) + "").replace(/\D/g, ""); if (d.startsWith("966")) d = "0" + d.slice(3); if (/^5\d{8}$/.test(d)) d = "0" + d; return d; };
+  function save(p) {
+    A.set(KEY, { token: p.token, acct: p.acct, phone: p.phone, name: p.name, email: p.email || "", address: p.address || "", loc: p.loc || "" });
+    const i = Object.assign(A.get(INFO) || {}, { phone: p.phone, name: p.name, email: p.email || "" });
+    if (p.loc) { i.loc = p.loc; i.address = p.address || i.address || ""; }
+    A.set(INFO, i); A.set(REG, p.phone); A.del(GUEST);
+  }
+  if (!document.getElementById("gsaCss")) {
+    const st = document.createElement("style"); st.id = "gsaCss";
+    st.textContent = `.gsa{display:flex;flex-direction:column;gap:8px;text-align:start;font-family:inherit}.gsa h3{margin:0 0 2px;font-size:21px}.gsa .mut{color:#5B7290;font-size:13.5px}
+.gsa-tabs{display:flex;gap:6px;background:#EEF4FA;border-radius:14px;padding:4px;margin:6px 0 4px}.gsa-tabs button{flex:1;border:0;background:none;border-radius:11px;padding:10px;font:inherit;font-weight:700;color:#5B7290;cursor:pointer}
+.gsa-tabs button.on{background:#fff;color:#1A4C9C;box-shadow:0 1px 4px rgba(15,45,94,.12)}.gsa label{font-weight:700;font-size:14.5px;margin-top:4px}
+.gsa input{width:100%;box-sizing:border-box;border:1px solid #CFE0EC;border-radius:13px;padding:12px 14px;font:inherit;font-size:16px;color:#0F2D5E;background:#fff}
+.gsa .pw{position:relative}.gsa .pw button{position:absolute;left:8px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:18px;cursor:pointer}
+.gsa .go{border:0;border-radius:15px;padding:14px;background:#1A4C9C;color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer;margin-top:8px}.gsa .go:disabled{opacity:.6}
+.gsa .lnk{background:none;border:0;color:#1A4C9C;font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;padding:4px}.gsa .err{color:#C0392B;font-size:14px;font-weight:600;min-height:18px}
+.gsa .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}`;
+    document.head.appendChild(st);
+  }
+  // يرسم النموذج داخل box. opt: { tab, then(profile), onClose, closable }
+  function form(box, opt) {
+    opt = opt || {};
+    const i = A.get(INFO) || {};
+    let tab = opt.tab || (A.get(REG) || i.phone ? "login" : "new"), busy = false;
+    const paint = (err) => {
+      box.innerHTML = `<div class="gsa">
+        <div class="row"><h3>${tab === "login" ? "👋 أهلاً بعودتك" : "✨ أنشئ حسابك"}</h3>${opt.closable ? '<button class="lnk" data-gx>إغلاق ✕</button>' : ""}</div>
+        <div class="mut">${tab === "login" ? "ادخل برقم جوالك وكلمة المرور لتظهر طلباتك السابقة وتكررها بضغطة" : "سجّل مرة واحدة: تُحفظ بياناتك وعنوانك، وتقدر تكرر طلباتك السابقة"}</div>
+        <div class="gsa-tabs"><button data-t="login" class="${tab === "login" ? "on" : ""}">🔑 دخول</button><button data-t="new" class="${tab === "new" ? "on" : ""}">✨ حساب جديد</button></div>
+        <label>رقم الجوال</label><input id="gaPh" inputmode="tel" dir="ltr" maxlength="16" placeholder="05xxxxxxxx" autocomplete="tel" value="${A.esc(i.phone || "")}">
+        ${tab === "new" ? `<label>الاسم</label><input id="gaNm" maxlength="60" autocomplete="name" value="${A.esc(i.name || "")}">
+        <label>البريد الإلكتروني <span class="mut">(اختياري)</span></label><input id="gaEm" type="email" dir="ltr" maxlength="120" autocomplete="email" value="${A.esc(i.email || "")}">` : ""}
+        <label>كلمة المرور${tab === "new" ? ' <span class="mut">(6 أحرف أو أرقام على الأقل)</span>' : ""}</label>
+        <div class="pw"><input id="gaPw" type="password" dir="ltr" maxlength="64" autocomplete="${tab === "new" ? "new-password" : "current-password"}"><button type="button" data-eye aria-label="إظهار">👁</button></div>
+        <div class="err" id="gaErr">${A.esc(err || "")}</div>
+        <button class="go" data-go>${tab === "login" ? "دخول" : "✔ إنشاء الحساب والمتابعة"}</button>
+        ${tab === "login" ? `<div class="row"><button class="lnk" data-forgot>نسيت كلمة المرور؟</button><button class="lnk" data-t="new">ليس لديك حساب؟ سجّل الآن</button></div>` : ""}
+        <div class="mut" style="font-size:12px">بتسجيلك توافق على استخدام بياناتك للتواصل بخصوص طلباتك وعروض المطعم فقط — <a href="/privacy.html" target="_blank">سياسة الخصوصية</a>.</div></div>`;
+      const $b = s => box.querySelector(s);
+      box.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { keep(); tab = b.dataset.t; paint(); });
+      const x = $b("[data-gx]"); if (x) x.onclick = () => opt.onClose && opt.onClose();
+      $b("[data-eye]").onclick = () => { const p = $b("#gaPw"); p.type = p.type === "password" ? "text" : "password"; };
+      const fg = $b("[data-forgot]"); if (fg) fg.onclick = () => window.open(`https://wa.me/${A.wa()}?text=${encodeURIComponent("السلام عليكم، نسيت كلمة مرور حسابي في غاوي سمك. رقم جوالي: " + normPhone($b("#gaPh").value))}`, "_blank");
+      box.querySelectorAll("input").forEach(el => el.onkeydown = e => { if (e.key === "Enter") $b("[data-go]").click(); });
+      $b("[data-go]").onclick = submit;
+      setTimeout(() => { const f = $b("#gaPh"); (f.value ? (tab === "new" ? $b("#gaNm") : $b("#gaPw")) : f).focus(); }, 40);
+    };
+    const keep = () => { const v = id => (box.querySelector(id) || {}).value; const ph = v("#gaPh"); if (ph != null) i.phone = ph; if (v("#gaNm") != null) i.name = v("#gaNm"); if (v("#gaEm") != null) i.email = v("#gaEm"); };
+    async function submit() {
+      if (busy) return;
+      keep();
+      const $b = s => box.querySelector(s), phone = normPhone(i.phone), pw = $b("#gaPw").value, err = t => { $b("#gaErr").textContent = t; };
+      if (!/^05\d{8}$/.test(phone)) return err("اكتب رقم جوال صحيح يبدأ بـ 05");
+      if (tab === "new" && String(i.name || "").trim().length < 2) return err("اكتب اسمك");
+      if (tab === "new" && i.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.email.trim())) return err("البريد الإلكتروني غير صحيح");
+      if (pw.length < (tab === "new" ? 6 : 1)) return err(tab === "new" ? "كلمة المرور 6 أحرف أو أرقام على الأقل" : "اكتب كلمة المرور");
+      busy = true; const go = $b("[data-go]"); go.disabled = true; go.textContent = "…";
+      let r;
+      try { r = tab === "login" ? await A.rpc("web_account_login", { p_phone: phone, p_pass: pw }) : await A.rpc("web_account_register", { p_phone: phone, p_name: i.name.trim(), p_pass: pw, p_email: (i.email || "").trim() }); }
+      catch (e) {
+        // الحسابات غير مفعلة بعد (ملف SQL 35) ← تسجيل بسيط بدون كلمة مرور حتى لا يتوقف الطلب
+        if (tab === "new") { try { await A.rpc("web_customer_login", { p_phone: phone, p_name: i.name.trim(), p_email: (i.email || "").trim(), p_src: "order" }); } catch (e2) {}
+          A.set(INFO, Object.assign(A.get(INFO) || {}, { phone, name: i.name.trim(), email: (i.email || "").trim() })); A.set(REG, phone); A.set(GUEST, phone); busy = false; opt.then && opt.then(null); return; }
+        busy = false; go.disabled = false; go.textContent = "دخول"; return err("تعذر الاتصال، حاول مرة أخرى");
+      }
+      busy = false;
+      if (!r || !r.ok) { go.disabled = false; go.textContent = tab === "login" ? "دخول" : "✔ إنشاء الحساب والمتابعة"; if (r && r.exists) { tab = "login"; return paint(r.error); } if (r && r.noacct) { tab = "new"; return paint(r.error); } return err((r && r.error) || "حدث خطأ"); }
+      save(r); A.toast("✔ أهلاً " + r.name); opt.then && opt.then(r);
+    }
+    paint();
+  }
+  async function verify() {
+    const a = me(); if (!a) return null;
+    try { const r = await A.rpc("web_account_me", { p_token: a.token }); if (r && r.ok) { save(r); return me(); } if (r && r.ok === false) { A.del(KEY); A.del(REG); return null; } } catch (e) {}
+    return a;
+  }
+  async function logout() { const a = me(); A.del(KEY); A.del(REG); A.del(GUEST); if (a) try { await A.rpc("web_account_logout", { p_token: a.token }); } catch (e) {} }
+  async function saveDefaults(f) { const a = me(); if (!a) return; try { const r = await A.rpc("web_account_save", Object.assign({ p_token: a.token, p_name: null, p_email: null, p_address: null, p_loc: null }, f)); if (r && r.ok) save(r); } catch (e) {} }
+  async function orders() { const a = me(); if (!a) return { ok: false, error: "سجّل دخولك أولاً" }; return A.rpc("web_account_orders", { p_token: a.token }); }
+  return { me, ok, form, verify, logout, saveDefaults, orders, normPhone };
+}
+
   // ===== تسجيل العميل والسلة (مشتركة مع صفحة الطلب: نفس الدومين ونفس مفاتيح الحفظ) =====
   const ORDER = "/ghawi-dashboard/order.html?src=landing", CART = "ol-cart", INFO = "ol-info", REG = "ol-reg";
-  const HIDE_COOK = ["طاجن", "تسوية صينية"]; // لا تظهر للعميل — تبقى «تسوية صينية بطاطس»
+  const HIDE_COOK = ["طاجن", "تسوية صينية"];
+  const HALF_KG = /استا?كوزا|لوبستر|بلح\s*البحر|جمبري|روبيان|سبيط|حبار|سا?لمون|كنعد/, minKg = name => HALF_KG.test(String(name || "")) ? 0.5 : 1; // لا تظهر للعميل — تبقى «تسوية صينية بطاطس»
   const S = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
   const rpc = (fn, body) => fetch(URL0 + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body || {}) }).then(r => r.ok ? r.json() : Promise.reject(r.status));
   const normPhone = v => { let d = String(v || "").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[^\d]/g, ""); if (d.startsWith("966")) d = "0" + d.slice(3); if (/^5\d{8}$/.test(d)) d = "0" + d; return d; };
-  const reg = () => { const r = S.get(REG), i = S.get(INFO) || {}; return r && r === i.phone ? i : null; };
+  const GA = GSAcct({ get: S.get, set: S.set, del: S.del, rpc, toast: t => toast(t), esc, wa: () => "966537433883" });
+  const reg = () => GA.ok() ? (S.get(INFO) || {}) : null;
   const toast = t => { const d = document.createElement("div"); d.className = "gs-toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); };
   const cooking = () => ((menu && menu.cooking) || []).filter(c => !HIDE_COOK.includes(String(c.name || "").trim()));
   const cartOf = () => (S.get(CART) || []).filter(l => l && l.productId);
@@ -261,30 +352,19 @@ body.gs-has-bar{padding-bottom:84px}
   function sheet(html) { const bg = document.createElement("div"); bg.className = "gs-bg"; bg.innerHTML = `<div class="gs-sh" role="dialog" aria-modal="true">${html}</div>`; bg.onclick = e => { if (e.target === bg) bg.remove(); }; document.body.appendChild(bg); return bg; }
   // التسجيل: رقم الجوال (إلزامي) + الاسم + الإيميل (اختياري)
   function login(then) {
-    const u = S.get(INFO) || {}, isReg = !!reg();
-    const bg = sheet(`<div class="gs-in" style="position:relative;padding-top:22px"><button class="gs-x" data-x aria-label="إغلاق" style="top:12px;left:12px;right:auto">✕</button>
-      <h3>${isReg ? "👤 بياناتك" : "👋 أهلاً بك في غاوي سمك"}</h3>
-      <div class="gs-mut">${isReg ? "يمكنك تعديل بياناتك" : "سجّل برقم جوالك لنتواصل معك بخصوص طلبك، وتُحفظ بياناتك لطلباتك القادمة"}</div>
-      <div class="gs-lbl">رقم الجوال *</div><input id="gsPh" inputmode="tel" dir="ltr" maxlength="16" placeholder="05xxxxxxxx" autocomplete="tel" value="${esc(u.phone || "")}">
-      <div class="gs-lbl">الاسم *</div><input id="gsNm" maxlength="60" autocomplete="name" value="${esc(u.name || "")}">
-      <div class="gs-lbl">البريد الإلكتروني <span class="gs-mut">(اختياري)</span></div><input id="gsEm" type="email" dir="ltr" maxlength="120" autocomplete="email" value="${esc(u.email || "")}">
-      <div class="gs-mut" style="font-size:12px">بتسجيلك توافق على استخدام بياناتك للتواصل بخصوص طلباتك وعروض المطعم فقط — <a href="privacy.html" target="_blank">سياسة الخصوصية</a>.</div>
-      <button class="gs-go navy" data-ok>${isReg ? "💾 حفظ" : "✔ تسجيل ومتابعة"}</button>
-      ${isReg ? '<button class="gs-link" data-out>تسجيل الخروج من هذا الجهاز</button>' : '<button class="gs-link" data-x>لاحقاً</button>'}</div>`);
-    bg.querySelectorAll("[data-x]").forEach(b => b.onclick = () => bg.remove());
-    const out = bg.querySelector("[data-out]"); if (out) out.onclick = () => { S.del(REG); bg.remove(); paintUser(); toast("تم تسجيل الخروج"); };
-    const ok = bg.querySelector("[data-ok]");
-    ok.onclick = async () => {
-      const phone = normPhone($("gsPh").value), name = $("gsNm").value.trim(), email = $("gsEm").value.trim();
-      if (!/^05\d{8}$/.test(phone)) { toast("اكتب رقم جوال صحيح يبدأ بـ 05"); $("gsPh").focus(); return; }
-      if (name.length < 2) { toast("اكتب اسمك"); $("gsNm").focus(); return; }
-      if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast("البريد الإلكتروني غير صحيح"); $("gsEm").focus(); return; }
-      ok.disabled = true; ok.textContent = "…";
-      try { await rpc("web_customer_login", { p_phone: phone, p_name: name, p_email: email, p_src: "landing" }); } catch (e) { /* يكمل حتى لو تعذر الحفظ — يُسجل مع أول طلب */ }
-      S.set(INFO, Object.assign(S.get(INFO) || {}, { phone, name, email })); S.set(REG, phone);
-      bg.remove(); paintUser(); if (!isReg) toast("✔ أهلاً " + name); if (then) then();
-    };
-    setTimeout(() => (u.phone ? $("gsNm") : $("gsPh")).focus(), 50);
+    const bg = sheet(`<div class="gs-in" style="padding-top:20px" id="gaHost"></div>`);
+    GA.form(bg.querySelector("#gaHost"), { closable: true, onClose: () => bg.remove(), then: () => { bg.remove(); paintUser(); if (then) then(); } });
+  }
+  function userMenu() {
+    const u = GA.me(), i = S.get(INFO) || {};
+    const bg = sheet(`<div class="gs-in" style="padding-top:22px"><h3>👤 ${esc((u && u.name) || i.name || "")}</h3><div class="gs-mut" dir="ltr" style="text-align:start">${esc((u && u.phone) || i.phone || "")}</div>
+      ${u ? '<button class="gs-go navy" data-my>📜 طلباتي السابقة وإعادة الطلب</button>' : '<button class="gs-go navy" data-new>🔐 أنشئ كلمة مرور لحفظ طلباتك</button>'}
+      <button class="gs-link" data-out>🚪 تسجيل الخروج</button><button class="gs-link" data-x>إغلاق</button></div>`);
+    bg.querySelector("[data-x]").onclick = () => bg.remove();
+    const my = bg.querySelector("[data-my]"); if (my) my.onclick = () => location.href = "/ghawi-dashboard/order.html?src=landing&my=1";
+    const nw = bg.querySelector("[data-new]"); if (nw) nw.onclick = () => { bg.remove(); const b2 = sheet(`<div class="gs-in" style="padding-top:20px" id="gaHost"></div>`);
+      GA.form(b2.querySelector("#gaHost"), { tab: "new", closable: true, onClose: () => b2.remove(), then: () => { b2.remove(); paintUser(); } }); };
+    bg.querySelector("[data-out]").onclick = async () => { bg.remove(); await GA.logout(); paintUser(); toast("تم تسجيل الخروج"); };
   }
   const need = f => reg() ? f() : login(f);
   function addLine(l) {
@@ -305,13 +385,13 @@ body.gs-has-bar{padding-bottom:84px}
         <h3>${esc(p.name)}</h3>${kg() ? `<div class="gs-mut">السعر للكيلو: ${money(p.price)} ر.س</div>` : ""}
         ${hasS ? `<div class="gs-lbl">الحجم</div><div class="gs-opts">${p.sizes.map(s => `<button class="${sel.size === s.name ? "on" : ""}" data-s="${esc(s.name)}">${esc(s.name)} <small>${money(s.price)}</small></button>`).join("")}</div>` : ""}
         ${kg() && CK.length ? `<div class="gs-lbl">طريقة الطهي</div><div class="gs-opts">${CK.map(c => `<button class="${sel.cooking === c.name ? "on" : ""}" data-k="${esc(c.name)}">${esc(c.name)}${Number(c.extra) ? ` <small>+${money(c.extra)}/كيلو</small>` : ""}</button>`).join("")}</div>` : ""}
-        <div class="gs-lbl">${kg() ? "الوزن (كيلو)" : "الكمية"}</div><div class="gs-step"><button data-d="1">+</button><b>${kg() ? sel.qty.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " كجم" : sel.qty}</b><button data-d="-1">−</button></div>
+        <div class="gs-lbl">${kg() ? `الوزن (كيلو) <span class="gs-mut">— أقل كمية ${minKg(p.name) === 1 ? "1 كيلو" : "نصف كيلو"}</span>` : "الكمية"}</div><div class="gs-step"><button data-d="1">+</button><b>${kg() ? sel.qty.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " كجم" : sel.qty}</b><button data-d="-1">−</button></div>
         <div class="gs-lbl">ملاحظة <span class="gs-mut">(اختياري)</span></div><textarea data-n placeholder="مثال: بدون بصل، حار…">${esc(sel.note)}</textarea>
         <button class="gs-go" data-ok><span>🛒 أضف للسلة</span><span>${money(priceOf())} ر.س</span></button></div>`;
       box.querySelector("[data-x]").onclick = () => bg.remove();
       box.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { sel.size = b.dataset.s; sel.qty = 1; paint(); });
       box.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { sel.cooking = sel.cooking === b.dataset.k ? "" : b.dataset.k; paint(); });
-      box.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { const st = kg() ? 0.25 : 1; sel.note = box.querySelector("[data-n]").value; sel.qty = Math.max(st, Math.min(kg() ? 20 : 50, Math.round((sel.qty + st * Number(b.dataset.d)) * 100) / 100)); paint(); });
+      box.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { const st = kg() ? 0.25 : 1, lo = kg() ? minKg(p.name) : 1; sel.note = box.querySelector("[data-n]").value; if (sel.qty + st * Number(b.dataset.d) < lo - 1e-9) toast(`أقل كمية ${lo === 1 ? "1 كيلو" : "نصف كيلو"}`); sel.qty = Math.max(lo, Math.min(kg() ? 20 : 50, Math.round((sel.qty + st * Number(b.dataset.d)) * 100) / 100)); paint(); });
       box.querySelector("[data-n]").oninput = e => sel.note = e.target.value;
       box.querySelector("[data-ok]").onclick = () => {
         if (kg() && CK.length && !sel.cooking) { toast("اختر طريقة الطهي"); return; }
@@ -320,7 +400,8 @@ body.gs-has-bar{padding-bottom:84px}
     };
     paint();
   }
-  $("gsUser").onclick = () => login();
+  $("gsUser").onclick = () => GA.ok() ? userMenu() : login();
+  if (GA.me()) GA.verify().then(paintUser);
   document.querySelectorAll('a[href*="order.html"]').forEach(a => a.addEventListener("click", e => { if (!reg()) { e.preventDefault(); login(() => location.href = a.href); } }));
   paintUser(); paintBar();
   // ترحيب وتسجيل مرة واحدة لكل زيارة (يمكن تأجيله بـ «لاحقاً»)
