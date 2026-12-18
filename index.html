@@ -213,7 +213,7 @@ body.gs-has-bar{padding-bottom:84px}
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = v => { const n = Number(v || 0); return n.toLocaleString("en-US", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
-  let menu = null, cat = 0;
+  let menu = null, cat = 0, LCFG = null;
   function render() {
     const q = $("mnQ").value.trim().toLowerCase();
     $("mnCats").innerHTML = `<button class="${cat === 0 ? "on" : ""}" data-c="0">الكل</button>` + menu.categories.filter(c => menu.products.some(p => p.cat === c.id)).map(c => `<button class="${cat === c.id ? "on" : ""}" data-c="${c.id}">${esc(c.name)}</button>`).join("");
@@ -329,7 +329,8 @@ function GSAcct(A) {
   // ===== تسجيل العميل والسلة (مشتركة مع صفحة الطلب: نفس الدومين ونفس مفاتيح الحفظ) =====
   const ORDER = "/ghawi-dashboard/order.html?src=landing", CART = "ol-cart", INFO = "ol-info", REG = "ol-reg";
   const HIDE_COOK = ["طاجن", "تسوية صينية"];
-  const HALF_KG = /استا?كوزا|لوبستر|بلح\s*البحر|جمبري|روبيان|سبيط|حبار|سا?لمون|كنعد/, minKg = name => HALF_KG.test(String(name || "")) ? 0.5 : 1; // لا تظهر للعميل — تبقى «تسوية صينية بطاطس»
+  const HALF_KG = /استا?كوزا|لوبستر|بلح\s*البحر|جمبري|روبيان|سبيط|حبار|سا?لمون|كنعد/, minQ = (p, w) => { const c = LCFG || {}, m = Number((c.minQty || {})[p && p.id]); if (m > 0) return w ? Math.max(0.25, m) : Math.max(1, Math.ceil(m)); if (!w) return 1; if (c.minQty) return Number(c.minKgDef) > 0 ? Number(c.minKgDef) : 1; return HALF_KG.test(String(p && p.name || "")) ? 0.5 : 1; },
+    minTxt = (v, w) => w ? (v === 1 ? "1 كيلو" : v === 0.5 ? "نصف كيلو" : v + " كيلو") : v + " حبة"; // لا تظهر للعميل — تبقى «تسوية صينية بطاطس»
   const S = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
   const rpc = (fn, body) => fetch(URL0 + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body || {}) }).then(r => r.ok ? r.json() : Promise.reject(r.status));
   const normPhone = v => { let d = String(v || "").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[^\d]/g, ""); if (d.startsWith("966")) d = "0" + d.slice(3); if (/^5\d{8}$/.test(d)) d = "0" + d; return d; };
@@ -376,8 +377,9 @@ function GSAcct(A) {
   function pick(id) {
     const p = menu.products.find(x => x.id === id); if (!p) return;
     const hasS = p.sizes && p.sizes.length;
-    if (!hasS && !p.weighted) { addLine({ productId: p.id, name: p.name, size: "", qty: 1, cooking: "", note: "", unit: "", price: Number(p.price) }); return; }
+    if (!hasS && !p.weighted && minQ(p, false) === 1) { addLine({ productId: p.id, name: p.name, size: "", qty: 1, cooking: "", note: "", unit: "", price: Number(p.price) }); return; }
     const sel = { size: hasS ? p.sizes[0].name : "", qty: 1, cooking: "", note: "" }, kg = () => p.weighted && !sel.size, CK = cooking();
+    sel.qty = Math.max(1, minQ(p, kg()));
     const priceOf = () => { if (sel.size) return Number((p.sizes.find(s => s.name === sel.size) || {}).price || 0) * sel.qty; const ex = kg() && sel.cooking ? Number((CK.find(c => c.name === sel.cooking) || {}).extra || 0) : 0; return (Number(p.price) + ex) * sel.qty; };
     const bg = sheet(""), box = bg.firstChild;
     const paint = () => {
@@ -385,13 +387,13 @@ function GSAcct(A) {
         <h3>${esc(p.name)}</h3>${kg() ? `<div class="gs-mut">السعر للكيلو: ${money(p.price)} ر.س</div>` : ""}
         ${hasS ? `<div class="gs-lbl">الحجم</div><div class="gs-opts">${p.sizes.map(s => `<button class="${sel.size === s.name ? "on" : ""}" data-s="${esc(s.name)}">${esc(s.name)} <small>${money(s.price)}</small></button>`).join("")}</div>` : ""}
         ${kg() && CK.length ? `<div class="gs-lbl">طريقة الطهي</div><div class="gs-opts">${CK.map(c => `<button class="${sel.cooking === c.name ? "on" : ""}" data-k="${esc(c.name)}">${esc(c.name)}${Number(c.extra) ? ` <small>+${money(c.extra)}/كيلو</small>` : ""}</button>`).join("")}</div>` : ""}
-        <div class="gs-lbl">${kg() ? `الوزن (كيلو) <span class="gs-mut">— أقل كمية ${minKg(p.name) === 1 ? "1 كيلو" : "نصف كيلو"}</span>` : "الكمية"}</div><div class="gs-step"><button data-d="1">+</button><b>${kg() ? sel.qty.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " كجم" : sel.qty}</b><button data-d="-1">−</button></div>
+        <div class="gs-lbl">${kg() ? "الوزن (كيلو)" : "الكمية"}${kg() || minQ(p, false) !== 1 ? ` <span class="gs-mut">— أقل كمية ${minTxt(minQ(p, kg()), kg())}</span>` : ""}</div><div class="gs-step"><button data-d="1">+</button><b>${kg() ? sel.qty.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " كجم" : sel.qty}</b><button data-d="-1">−</button></div>
         <div class="gs-lbl">ملاحظة <span class="gs-mut">(اختياري)</span></div><textarea data-n placeholder="مثال: بدون بصل، حار…">${esc(sel.note)}</textarea>
         <button class="gs-go" data-ok><span>🛒 أضف للسلة</span><span>${money(priceOf())} ر.س</span></button></div>`;
       box.querySelector("[data-x]").onclick = () => bg.remove();
       box.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { sel.size = b.dataset.s; sel.qty = 1; paint(); });
       box.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { sel.cooking = sel.cooking === b.dataset.k ? "" : b.dataset.k; paint(); });
-      box.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { const st = kg() ? 0.25 : 1, lo = kg() ? minKg(p.name) : 1; sel.note = box.querySelector("[data-n]").value; if (sel.qty + st * Number(b.dataset.d) < lo - 1e-9) toast(`أقل كمية ${lo === 1 ? "1 كيلو" : "نصف كيلو"}`); sel.qty = Math.max(lo, Math.min(kg() ? 20 : 50, Math.round((sel.qty + st * Number(b.dataset.d)) * 100) / 100)); paint(); });
+      box.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { const st = kg() ? 0.25 : 1, lo = sel.size ? 1 : minQ(p, kg()); sel.note = box.querySelector("[data-n]").value; if (sel.qty + st * Number(b.dataset.d) < lo - 1e-9) toast(`أقل كمية ${minTxt(lo, kg())}`); sel.qty = Math.max(lo, Math.min(kg() ? 20 : 50, Math.round((sel.qty + st * Number(b.dataset.d)) * 100) / 100)); paint(); });
       box.querySelector("[data-n]").oninput = e => sel.note = e.target.value;
       box.querySelector("[data-ok]").onclick = () => {
         if (kg() && CK.length && !sel.cooking) { toast("اختر طريقة الطهي"); return; }
@@ -408,7 +410,7 @@ function GSAcct(A) {
   // نافذة الترحيب: مرة واحدة كل 3 أيام لمن لم يسجل (والمسجل لا تظهر له أبداً — بياناته محفوظة في المتصفح)
   try { const t = Number(localStorage.getItem("gs-asked") || 0); if (!reg() && Date.now() - t > 3 * 864e5) setTimeout(() => { if (!reg() && !document.querySelector(".gs-bg")) { localStorage.setItem("gs-asked", String(Date.now())); login(); } }, 4000); } catch (e) {}
   fetch(URL0 + "/rest/v1/rpc/online_get", { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: "{}" })
-    .then(r => r.json()).then(d => { if (!d || !d.menu || !(d.menu.products || []).length) throw 0; menu = d.menu; $("mnQ").oninput = render; render(); zones(d.cfg); })
+    .then(r => r.json()).then(d => { if (!d || !d.menu || !(d.menu.products || []).length) throw 0; menu = d.menu; LCFG = d.cfg || {}; $("mnQ").oninput = render; render(); zones(d.cfg); })
     .catch(() => { $("mnList").innerHTML = '<div class="mn-state">تعذر تحميل المنيو الآن — <a href="https://qr.me-qr.com/mobile/pdf/47b4be98-1541-4d2d-9dc6-e11f253d8ec9">افتح المنيو PDF</a></div>'; });
 })();
 </script>
